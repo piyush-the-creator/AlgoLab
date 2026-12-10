@@ -67,11 +67,13 @@ Mission: predict which algorithm guarantees the shortest path.
 - **Accessibility** — High Contrast and Reduce Motion toggles in Settings, keyboard support, ARIA labels, live text descriptions under animations
 - **Help / Glossary + offline-friendly** — definitions for Big-O, BST, BFS, DFS, Dijkstra, and a 5-step guide
 
-## Dashboard
+## Dashboard — visual, not text-heavy
 
-- Progress at a glance, quiz scores, prediction accuracy / Intuition Score
-- History log of every experiment (inputs, counters, result, time)
-- Continue where you left off, streak, Daily Challenge
+- Donut for Overall Progress (click it to open the next incomplete sim), gauge for Intuition Score, Streak card
+- Mastery as clickable bars: Sorting Basics, Trees, Graphs
+- 7-day line graph (experiments vs prediction accuracy, hover tooltips) and a GitHub-style 4-week activity calendar
+- 3-step learning journey timeline, achievement badges, and history as a visual timeline with All / Sorting / Tree / Graph filters
+- All numbers computed live from localStorage history, quiz scores and predictions — nothing hard-coded
 - In-app notifications and reminders — no account needed, all data stays in the browser (localStorage)
 
 ## Design
