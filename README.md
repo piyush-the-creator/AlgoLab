@@ -55,7 +55,7 @@ Mission: predict which algorithm guarantees the shortest path.
 ### Tier 1
 - **Code Sync** — pseudocode beside each sim, current line highlighted in sync with the animation
 - **Performance Lab** — run at n=10, 20, 40, 80, 100, see real measured comparisons plotted. Reversed: 45 / 190 / 780 / 3160 / 4950
-- **Shareable Assignment Links** — Copy Assignment Link on every sim, e.g. `#/sim/sorting?pattern=reversed&size=16`, opens straight into that experiment
+- **Shareable Assignment Links** — Copy Assignment Link on every sim, e.g. `https://algolab-green.vercel.app/#/sim/sorting?pattern=reversed&size=16`, opens straight into that experiment
 
 ### Tier 2
 - **Daily Challenge + Intuition Score** — a different challenge each day, prediction accuracy on the Dashboard
