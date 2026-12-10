@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='21.5' y='1' width='5' height='5' rx='1' fill='%231C2B28'/%3E%3Crect x='23' y='5.5' width='2' height='3.5' fill='%231C2B28'/%3E%3Ccircle cx='24' cy='27' r='16.5' stroke='%231C2B28' stroke-width='2.8' fill='white'/%3E%3Cline x1='24' y1='27' x2='30.5' y2='20.5' stroke='%231C2B28' stroke-width='2.2' stroke-linecap='round'/%3E%3Crect x='14.8' y='31' width='3.8' height='5.5' rx='0.8' fill='%230F766E'/%3E%3Crect x='20.6' y='28' width='3.8' height='8.5' rx='0.8' fill='%230F766E'/%3E%3Crect x='26.4' y='24' width='3.8' height='12.5' rx='0.8' fill='%230F766E'/%3E%3Ccircle cx='28.3' cy='21.2' r='2.1' fill='%23B45309'/%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>AlgoLab — Why So Slow?</title>
+<style>
+:root{
+  --bg:#F7F3EB; --grid:#E9E2D0; --card:#FFFFFF; --ink:#1C2B28; --muted:#5B6B66; --line:#E5DDC8;
+  --teal:#0F766E; --amber:#B45309; --slate:#6B8F89; --slate-light:#D9E6E2;
+  --green:#0F766E; --red:#B45309; --indigo:#0F766E; --blue:#0F766E; --blue2:#6B8F89; --purple:#5B6B66;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-font-smoothing:antialiased;line-height:1.5}
+button,select,input{font:inherit;min-height:48px}
+button{cursor:pointer}
+.mono, .counters b, .statnum, #s1SizeLabel, .histtable td, .histtable th{font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 18px 8px}
+@media(max-width:480px){.wrap{padding:12px 14px 8px}}
+/* Top bar */
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:12px 0 14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;flex:none;text-decoration:none;color:var(--ink)}
+.brand-mark{flex:none;display:flex;align-items:center}
+.brand-text{display:flex;flex-direction:column;line-height:1.1}
+.brand-name{font-weight:800;font-size:21px;letter-spacing:-.02em;color:var(--ink)}
+.brand-sub{font-size:11.5px;font-weight:500;color:var(--muted);letter-spacing:.01em;margin-top:2px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em}
+/* Buttons - no pill shape */
+.btn{border:1px solid var(--ink);background:var(--card);color:var(--ink);border-radius:8px;padding:10px 16px;font-weight:600;font-size:15px;line-height:1.25;box-shadow:none}
+.btn-primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn-blue{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible, .opt:focus-visible, select:focus-visible, input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+/* Hero - plain white card, small logo, no gradient */
+.hero{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:22px 22px 20px;margin:0 0 20px;box-shadow:0 1px 2px rgba(28,43,40,.04)}
+.hero-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.hero-top .brand-name{font-size:19px}
+.hero-top .brand-sub{font-size:12px}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,5vw,38px);line-height:1.12;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.hero p{margin:0;color:var(--muted);max-width:640px;line-height:1.6;font-size:16.5px}
+.hero p b{color:var(--ink)}
+.loop{display:flex;flex-wrap:wrap;gap:0;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.loop span{background:transparent;padding:4px 0;font-size:13.5px;font-weight:600;color:var(--ink)}
+.loop span:not(:last-child)::after{content:"  ·  ";color:var(--muted);font-weight:400;margin:0 6px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(28,43,40,.04)}
+.card h3{margin:0;font-size:19px;line-height:1.25;font-weight:700}
+.diff{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--teal)}
+.card p{margin:0;color:var(--muted);line-height:1.55;font-size:15px}
+.card p b{color:var(--ink)}
+.tick{display:none;color:var(--teal);font-weight:700;font-size:13.5px;padding:0;width:fit-content}
+.tick.on{display:block}
+.tick::before{content:""}
+.section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:14px;box-shadow:0 1px 2px rgba(28,43,40,.04)}
+@media(max-width:480px){.section{padding:16px}}
+.section h2{margin:0 0 6px;font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
+.section h3{margin:0 0 8px;font-size:17px;font-weight:700}
+.muted{color:var(--muted);line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;flex:1;min-width:140px;color:var(--ink)}
+select,input[type=text],input[type=number]{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card);color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--teal);min-height:32px}
+.racegrid{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:820px){.racegrid{grid-template-columns:repeat(3,1fr)}.racegrid.two{grid-template-columns:repeat(2,1fr)}}
+.panel{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--card)}
+.panel.winner{border-color:var(--teal);outline:2px solid var(--teal);background:#EFF8F6}
+.panel h4{margin:0 0 4px;font-size:16px;font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:2px;height:170px;border-bottom:2px solid var(--line);padding-top:8px;overflow:hidden}
+.bar{flex:1;background:var(--slate);border-radius:2px 2px 0 0;min-width:4px;position:relative}
+.bar.cmp{background:var(--amber)}.bar.swp{background:var(--ink)}.bar.sorted{background:var(--teal)}.bar.pivot{background:var(--ink)}.bar.leftp{background:var(--slate-light)}.bar.rightp{background:var(--amber)}.bar.merge{background:var(--teal)}
+.counters{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:10px;color:var(--muted)}
+.counters b{color:var(--ink);font-weight:600}
+.why{background:#FDF9EE;border:1px solid var(--line);border-radius:8px;padding:13px 15px;line-height:1.6;color:var(--ink);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:12px 14px;font-weight:500;width:100%;line-height:1.45}
+.opt.correct{border-color:var(--teal);background:#EFF8F6;color:var(--ink)}
+.opt.wrong{border-color:var(--amber);background:#FDF3E3;color:var(--ink)}
+.feedback{font-weight:600;margin-top:8px;min-height:22px;line-height:1.5;font-size:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tab{flex:1;min-width:100px}
+.tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.stackviz{display:flex;flex-direction:column-reverse;gap:6px;min-height:180px;justify-content:flex-start;align-items:stretch}
+.cell{border:1.5px solid var(--slate);border-radius:8px;padding:12px;text-align:center;font-weight:700;background:#EFF4F2}
+.queueviz{display:flex;gap:6px;flex-wrap:wrap;min-height:64px;align-items:center}
+.qcell{border:1.5px solid var(--slate);border-radius:8px;padding:12px 14px;font-weight:700;background:#EFF4F2}
+.listviz{display:flex;gap:0;flex-wrap:wrap;align-items:center}
+.node{display:flex;align-items:center;margin:6px 0}
+.nodebox{border:1.5px solid var(--teal);border-radius:8px;padding:8px;display:flex;gap:6px;align-items:center;background:#EFF8F6}
+.nodebox input{width:64px;min-height:36px;text-align:center;font-weight:700}
+.arrow{font-size:20px;padding:0 4px;color:var(--muted)}
+.log{background:#1C2B28;color:#F7F3EB;border-radius:8px;padding:12px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:13px;line-height:1.6;max-height:160px;overflow:auto;white-space:pre-wrap}
+.hidden{display:none!important}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:8px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:1px solid rgba(28,43,40,.12)}
+.progressbar{height:8px;background:#E9E2D0;border-radius:4px;overflow:hidden}
+.progressbar i{display:block;height:100%;background:var(--teal);width:0}
+a{color:var(--teal)}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:20px 0 8px;line-height:1.6}
+.mainnav{flex-wrap:wrap;align-items:center}
+.navlinks{display:flex;gap:8px;flex-wrap:wrap;order:3;flex-basis:100%}
+@media(min-width:820px){.navlinks{order:0;flex-basis:auto;flex:1;justify-content:center}}
+.navbtn.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.bellbtn{position:relative;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:10px 12px}
+.belldot{position:absolute;top:7px;right:9px;width:10px;height:10px;border-radius:50%;background:var(--amber);border:2px solid var(--card)}
+.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#FDF3E3;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:12px 14px;margin-bottom:14px;line-height:1.5;font-size:15px}
+.notif-panel{position:fixed;top:70px;right:12px;width:min(370px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;z-index:200;box-shadow:0 8px 24px rgba(28,43,40,.14)}
+.notif-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.notif{border-bottom:1px solid var(--line);padding:10px 2px;line-height:1.5}
+.notif.unread{font-weight:600}
+.notif-time{font-size:12px;color:var(--muted);margin-top:2px;font-weight:400;font-family:'IBM Plex Mono',monospace}
+.dashgrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}@media(min-width:640px){.dashgrid{grid-template-columns:repeat(3,1fr)}}
+.stat{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--card)}
+.statnum{font-size:20px;font-weight:600;line-height:1.3;color:var(--ink)}
+.masteryrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}.masteryrow>span{min-width:140px;font-weight:600}.masteryrow .grow{flex:1;min-width:120px}.masteryrow b{font-size:13px;font-family:'IBM Plex Mono',monospace;font-weight:600}
+.scorerow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.scorerow b{font-family:'IBM Plex Mono',monospace;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.chip{font-weight:700;font-size:13.5px}.chip-done{color:var(--teal)}.chip-todo{color:var(--muted)}
+.switch{position:relative;width:52px;height:30px;min-height:30px;border-radius:999px;background:#E9E2D0;border:1px solid var(--line);padding:0;flex:none}
+.switch i{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;border:1px solid var(--line);transition:left .15s}
+.switch.on{background:var(--teal);border-color:var(--teal)}.switch.on i{left:24px}
+@media(prefers-reduced-motion:reduce){.switch i{transition:none}}
+.histtable{width:100%;border-collapse:collapse;font-size:14px}
+.histtable th,.histtable td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.histtable th{font-weight:600;font-size:12.5px;color:var(--muted)}
+@media(max-width:640px){.histtable thead{display:none}.histtable tbody tr{display:block;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}.histtable td{display:flex;justify-content:space-between;gap:14px;border:none;padding:4px 0;text-align:right}.histtable td::before{content:attr(data-label);font-weight:600;color:var(--muted);text-align:left;font-family:'Inter',sans-serif}}
+.treewrap{border:1px solid var(--line);border-radius:8px;padding:8px;overflow:hidden;background:#fff}
+.tedge{stroke:#8A9A95;stroke-width:2}
+.tnode circle{fill:#EFF4F2;stroke:var(--slate);stroke-width:2}
+.tnode text{fill:var(--ink);font-weight:700;font-size:14px;font-family:'IBM Plex Mono',monospace}
+.tnode.path circle{fill:#FDF3E3;stroke:var(--amber)}
+.tnode.new circle,.tnode.found circle{fill:#DFF2EE;stroke:var(--teal)}
+.tnode.visit circle{fill:#E6EDEA;stroke:var(--ink)}
+.graphgrid{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;max-width:720px;margin:12px auto;touch-action:none}
+.gcell{aspect-ratio:1/1;border:1px solid var(--line);background:var(--card);border-radius:3px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;min-height:0;padding:0;font-family:'IBM Plex Mono',monospace}
+.gcell.wall{background:#3A4A47;border-color:#3A4A47}
+.gcell.visited{background:var(--slate-light);border-color:#B9CFC9}
+.gcell.frontier{background:#F5D9A8;border-color:var(--amber)}
+.gcell.current{background:var(--ink);border-color:var(--ink)}
+.gcell.path{background:var(--amber);border-color:var(--amber)}
+.gcell.start{background:var(--teal);border-color:var(--teal)}
+.gcell.end{background:var(--ink);border-color:var(--ink)}
+.dash-brand{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar mainnav"><div class="brand"><span class="brand-mark"><svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><rect x="21.5" y="1" width="5" height="5" rx="1" fill="#1C2B28"/><rect x="23" y="5.5" width="2" height="3.5" fill="#1C2B28"/><circle cx="24" cy="27" r="16.5" stroke="#1C2B28" stroke-width="2.8" fill="#FFFFFF"/><line x1="24" y1="27" x2="30.5" y2="20.5" stroke="#1C2B28" stroke-width="2.2" stroke-linecap="round"/><rect x="14.8" y="31" width="3.8" height="5.5" rx="0.8" fill="#0F766E"/><rect x="20.6" y="28" width="3.8" height="8.5" rx="0.8" fill="#0F766E"/><rect x="26.4" y="24" width="3.8" height="12.5" rx="0.8" fill="#0F766E"/><circle cx="28.3" cy="21.2" r="2.1" fill="#B45309"/></svg></span><span class="brand-text"><span class="brand-name">AlgoLab</span><span class="brand-sub">Why So Slow?</span></span></div><nav class="navlinks" aria-label="Main navigation"><button class="btn navbtn active" data-nav="home" onclick="showView('home')">Home</button><button class="btn navbtn" data-nav="learn" onclick="showView('learn')">Learn</button><button class="btn navbtn" data-nav="dashboard" onclick="showView('dashboard')">Dashboard</button><button class="btn navbtn" data-nav="challenges" onclick="showView('challenges')">Challenges</button></nav><button class="btn bellbtn" id="bellBtn" onclick="toggleNotifs()" aria-label="Open notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="bellDot" class="belldot hidden"></span></button></div>
+<div id="remindBanner" class="banner hidden"><span>Reminder: your Daily Challenge is waiting — <b>Beat the Reversed Array</b> in the Sorting Race (Reversed, size 16).</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-blue" onclick="showView('sim1')">Start challenge</button><button class="btn" onclick="dismissBanner()">Dismiss</button></span></div>
+<div id="notifPanel" class="notif-panel hidden" role="dialog" aria-label="Notifications"><div class="notif-head"><b style="font-size:17px">Notifications</b><span style="display:flex;gap:6px"><button class="btn" onclick="markAllRead()">Mark all read</button><button class="btn" onclick="toggleNotifs(false)" aria-label="Close notifications">✕</button></span></div><div id="notifList"></div></div>
+
+<!-- HOME -->
+<div id="view-home">
+<div class="hero"><div class="hero-top"><span class="brand-mark"><svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><rect x="21.5" y="1" width="5" height="5" rx="1" fill="#1C2B28"/><rect x="23" y="5.5" width="2" height="3.5" fill="#1C2B28"/><circle cx="24" cy="27" r="16.5" stroke="#1C2B28" stroke-width="2.8" fill="#FFFFFF"/><line x1="24" y1="27" x2="30.5" y2="20.5" stroke="#1C2B28" stroke-width="2.2" stroke-linecap="round"/><rect x="14.8" y="31" width="3.8" height="5.5" rx="0.8" fill="#0F766E"/><rect x="20.6" y="28" width="3.8" height="8.5" rx="0.8" fill="#0F766E"/><rect x="26.4" y="24" width="3.8" height="12.5" rx="0.8" fill="#0F766E"/><circle cx="28.3" cy="21.2" r="2.1" fill="#B45309"/></svg></span><span class="brand-text"><span class="brand-name">AlgoLab</span><span class="brand-sub">Why So Slow?</span></span></div><h1>Why So Slow?</h1><p>Students memorise Big-O without ever seeing <b>why</b> an algorithm is slow. Here you predict first, break it with the worst input, watch the race — and actually feel it.</p><div class="loop"><span>1 · Predict First</span><span>2 · Experiment</span><span>3 · Why?</span><span>4 · Quiz</span><span>5 · Progress</span></div></div>
+<p class="muted" style="font-weight:700">Overall progress</p><div class="progressbar"><i id="overallBar"></i></div><p id="overallText" class="muted">0 of 3 concepts completed</p>
+<h2 style="margin:18px 0 10px">Concept Library</h2><p class="muted" style="margin-top:0">Computer Science · Sorting, Trees &amp; Graphs · Organised by difficulty</p>
+<div class="grid">
+<div class="card"><div class="diff">Beginner</div><h3>1 · Sorting Race</h3><p><b>You will learn:</b> Why Bubble, Insertion &amp; Selection Sort have the same O(n²) label but wildly different real speeds — and why the input pattern matters more than the name.</p><span class="tick" id="tick-sim1">✓ Completed</span><button class="btn btn-primary" onclick="showView('sim1')">Start Sorting Race →</button></div>
+<div class="card"><div class="diff">Intermediate</div><h3>2 · Binary Tree Visualizer</h3><p><b>You will learn:</b> How a Binary Search Tree grows — smaller goes left, bigger goes right — why search only walks one path, and why Inorder traversal prints the values already sorted.</p><span class="tick" id="tick-sim2">✓ Completed</span><button class="btn btn-primary" onclick="showView('sim2')">Start Binary Tree →</button></div>
+<div class="card"><div class="diff">Advanced</div><h3>3 · Graph Explorer</h3><p><b>You will learn:</b> How BFS, DFS and Dijkstra explore a grid, why only some of them guarantee the shortest path, and what walls do to the search.</p><span class="tick" id="tick-sim3">✓ Completed</span><button class="btn btn-primary" onclick="showView('sim3')">Open Graph Explorer →</button></div>
+</div>
+<div class="section" style="margin-top:16px"><h3>How to demo this in 90 seconds</h3><p class="muted">Open Sorting Race → pick <b>Reversed</b> → predict a winner → press Race and watch the counters. Then switch to <b>Nearly Sorted</b> and race again — Bubble wins. That one surprise is the whole idea: Big-O is not the whole story, the input is.</p><button class="btn" onclick="resetProgress()">Reset all progress</button></div>
+</div>
+
+<!-- SIM 1 -->
+<div id="view-sim1" class="hidden">
+<button class="btn" onclick="showView('home')">← Library</button>
+<div class="section" style="margin-top:12px"><h2>Sim 1 · Sorting Race</h2><p class="muted"><b>Mission:</b> Step 1 — set pattern to <b>Reversed</b>, predict the winner, then Race. Step 2 — switch to <b>Nearly Sorted</b>, predict again, and Race. Bubble should win the second race. Your job is to explain why.</p>
+<div class="legend"><span><i class="dot" style="background:#6B8F89"></i>Unsorted</span><span><i class="dot" style="background:#B45309"></i>Comparing</span><span><i class="dot" style="background:#1C2B28"></i>Swapping</span><span><i class="dot" style="background:#0F766E"></i>Sorted</span></div></div>
+
+<div class="section"><h3>1 · Predict First</h3><p id="s1PredictQ" class="muted">On a <b>Reversed</b> array, which algorithm will finish first (fewest steps)?</p><div class="opts" id="s1PredictOpts"></div><div class="feedback" id="s1PredictFb"></div></div>
+
+<div class="section"><h3>2 · Experiment — same array, three algorithms</h3>
+<div class="controls">
+<label class="field">Input pattern<select id="s1Pattern"><option>Random</option><option>Nearly Sorted</option><option selected>Reversed</option><option>Duplicates</option></select></label>
+<label class="field">Array size: <span id="s1SizeLabel">16</span><input type="range" id="s1Size" min="8" max="30" value="16"></label>
+<label class="field">Speed<select id="s1Speed"><option value="140">Slow</option><option value="70" selected>Normal</option><option value="25">Fast</option><option value="8">Turbo</option></select></label>
+</div>
+<div class="controls"><button class="btn btn-blue" id="s1Race">▶ Race</button><button class="btn" id="s1Pause">⏸ Pause</button><button class="btn" id="s1Shuffle">🔀 Shuffle</button><button class="btn" id="s1Reset">↺ Reset</button><span class="muted" id="s1Status">Ready — press Race.</span></div>
+<div class="racegrid">
+<div class="panel" id="p-bubble"><h4>Bubble Sort</h4><div class="bars" id="bars-bubble"></div><div class="counters"><span>Comparisons <b id="c-bubble">0</b></span><span>Swaps <b id="s-bubble">0</b></span><span>Steps <b id="t-bubble">0</b></span></div></div>
+<div class="panel" id="p-insertion"><h4>Insertion Sort</h4><div class="bars" id="bars-insertion"></div><div class="counters"><span>Comparisons <b id="c-insertion">0</b></span><span>Swaps / shifts <b id="s-insertion">0</b></span><span>Steps <b id="t-insertion">0</b></span></div></div>
+<div class="panel" id="p-selection"><h4>Selection Sort</h4><div class="bars" id="bars-selection"></div><div class="counters"><span>Comparisons <b id="c-selection">0</b></span><span>Swaps <b id="s-selection">0</b></span><span>Steps <b id="t-selection">0</b></span></div></div>
+</div></div>
+
+<div class="section"><h3>3 · Why?</h3><div class="why" id="s1Why">Pick a pattern and race. The explanation updates live with the result — it is generated from the actual counters, not a fixed paragraph.</div></div>
+<div class="section"><h3>4 · Quiz — Sorting &amp; Big-O</h3><div id="quiz-sim1"></div><div class="feedback" id="fb-sim1"></div></div>
+</div>
+
+<!-- SIM 2 -->
+<div id="view-sim2" class="hidden">
+<button class="btn" onclick="showView('home')">← Library</button>
+<div class="section" style="margin-top:12px"><h2>Sim 2 · Binary Tree Visualizer — Binary Search Tree</h2><p class="muted"><b>Mission:</b> Press <b>Insert Preset Sequence</b> to grow the tree with 50, 30, 70, 20, 40, 60, 80. Then answer Predict First below, and run the <b>Inorder</b> traversal to check yourself. The BST rule: smaller goes left, bigger goes right.</p>
+<div class="legend"><span><i class="dot" style="background:#6B8F89"></i>Node</span><span><i class="dot" style="background:#B45309"></i>Path taken</span><span><i class="dot" style="background:#0F766E"></i>New / found</span><span><i class="dot" style="background:#1C2B28"></i>Traversal visit</span></div></div>
+<div class="section"><h3>1 · Predict First</h3><p class="muted">You insert <b>50, 30, 70, 20, 40, 60, 80</b> into an empty BST. What will <b>Inorder</b> traversal print?</p><div class="opts" id="bstPredictOpts"></div><div class="feedback" id="bstPredictFb"></div></div>
+<div class="section"><h3>2 · Experiment — grow and search the tree</h3>
+<div class="controls"><label class="field">Value to insert<input type="number" id="bstValue" value="65"></label><button class="btn btn-blue" onclick="bstInsertFromInput()">Insert</button><button class="btn" onclick="bstPreset()">Insert Preset Sequence</button><button class="btn" onclick="bstRandom()">Random Values</button><button class="btn" onclick="bstClear()">Clear Tree</button></div>
+<div class="controls"><label class="field">Value to search<input type="number" id="bstSearch" value="40"></label><button class="btn btn-blue" onclick="bstSearchFromInput()">Search</button><span class="muted" id="bstStatus">Tree is empty — insert the preset sequence to start the mission.</span></div>
+<div class="treewrap" id="treeWrap"><p class="muted" style="text-align:center;padding:24px 0">Empty tree. The first value you insert becomes the root.</p></div>
+<div class="controls"><span style="font-weight:700">Traversals:</span><button class="btn btn-blue" onclick="bstTraverse('in')">Inorder</button><button class="btn" onclick="bstTraverse('pre')">Preorder</button><button class="btn" onclick="bstTraverse('post')">Postorder</button></div>
+<p class="muted">Visit order: <b id="bstTravOut">— run a traversal —</b></p>
+</div>
+<div class="section"><h3>3 · Why?</h3><div class="why" id="bstWhy">Every BST insert walks one path from the root: at each node, go left if the new value is smaller, right if it is bigger, until an empty child spot appears. That single rule is what makes Inorder traversal come out sorted.</div></div>
+<div class="section"><h3>4 · Quiz — Binary Search Trees</h3><div id="quiz-sim2"></div><div class="feedback" id="fb-sim2"></div></div>
+</div>
+
+<!-- SIM 3 -->
+<div id="view-sim3" class="hidden">
+<button class="btn" onclick="showView('home')">← Library</button>
+<div class="section" style="margin-top:12px"><h2>Sim 3 · Graph Explorer — BFS vs DFS vs Dijkstra</h2><p class="muted"><b>Mission:</b> Find the shortest path from <b>Start (green S)</b> to <b>End (red E)</b>. Click or drag on the grid to add walls, answer Predict First, then run <b>BFS</b>, <b>DFS</b> and <b>Dijkstra</b> on the same walls and compare nodes visited and path length.</p>
+<div class="legend"><span><i class="dot" style="background:#0F766E"></i>Start</span><span><i class="dot" style="background:#1C2B28"></i>End</span><span><i class="dot" style="background:#3A4A47"></i>Wall</span><span><i class="dot" style="background:#D9E6E2"></i>Visited</span><span><i class="dot" style="background:#F5D9A8"></i>Frontier</span><span><i class="dot" style="background:#1C2B28"></i>Current node</span><span><i class="dot" style="background:#B45309"></i>Final path</span></div></div>
+<div class="section"><h3>1 · Predict First</h3><p class="muted">You run <b>BFS, DFS and Dijkstra</b> on the same grid. Which one might return a path that is <b>not</b> the shortest?</p><div class="opts" id="graphPredictOpts"></div><div class="feedback" id="graphPredictFb"></div></div>
+<div class="section"><h3>2 · Experiment — the grid</h3>
+<div class="controls"><label class="field">Algorithm<select id="gAlgo"><option value="bfs">BFS — Breadth-First Search</option><option value="dfs">DFS — Depth-First Search</option><option value="dijkstra">Dijkstra</option></select></label><label class="field">Speed<select id="gSpeed"><option value="130">Slow</option><option value="60" selected>Normal</option><option value="25">Fast</option><option value="8">Turbo</option></select></label></div>
+<div class="controls"><button class="btn btn-blue" id="gPlay">▶ Play</button><button class="btn" id="gStep">Step →</button><button class="btn" id="gReset">↺ Reset</button><button class="btn" id="gClearWalls">Clear Walls</button><span class="muted" id="gStatus">Ready — press Play. Click or drag cells to build walls first if you like.</span></div>
+<div class="graphgrid" id="graphGrid"></div>
+<div class="counters"><span>Algorithm <b id="gAlgoName">BFS</b></span><span>Nodes visited <b id="gVisited">0</b></span><span>Path length <b id="gPathLen">—</b></span></div>
+</div>
+<div class="section"><h3>3 · Why?</h3><div class="why" id="graphWhy">BFS explores layer by layer, so it guarantees the shortest path on an unweighted grid. DFS dives deep first, so the first path it finds is rarely the shortest. Dijkstra always expands the lowest-cost node next, which also guarantees the shortest path — and keeps working when edges have different costs.</div></div>
+<div class="section"><h3>4 · Quiz — Graph Search</h3><div id="quiz-sim3"></div><div class="feedback" id="fb-sim3"></div></div>
+</div>
+
+<!-- LEARN -->
+<div id="view-learn" class="hidden">
+<button class="btn" onclick="showView('home')">← Home</button>
+<div class="section" style="margin-top:12px"><h2>Learn — Concept Library</h2><p class="muted">Computer Science · Sorting, Trees &amp; Graphs, organised by difficulty. Pick a concept, predict first, then experiment.</p>
+<div class="tabs"><button class="btn tab active" data-learnfilter onclick="filterLearn('all',this)">All</button><button class="btn tab" data-learnfilter onclick="filterLearn('beginner',this)">Beginner</button><button class="btn tab" data-learnfilter onclick="filterLearn('intermediate',this)">Intermediate</button><button class="btn tab" data-learnfilter onclick="filterLearn('advanced',this)">Advanced</button></div>
+<div class="grid">
+<div class="card" data-learncard="beginner"><div class="diff">Beginner · Sorting Basics</div><h3>Sorting Race</h3><p>Key ideas: comparisons vs swaps are different costs; the input pattern (Random, Nearly Sorted, Reversed, Duplicates) can matter more than the algorithm's name; Bubble and Insertion have an early-exit advantage on nearly sorted data, Selection always minimises swaps.</p><button class="btn btn-primary" onclick="showView('sim1')">Start Sorting Race →</button></div>
+<div class="card" data-learncard="intermediate"><div class="diff">Intermediate · Trees</div><h3>Binary Tree Visualizer</h3><p>Key ideas: in a BST, smaller values go left and bigger values go right; insert and search each walk a single root-to-leaf path, so a balanced tree of 7 nodes needs at most 3 comparisons; Inorder traversal (left, node, right) prints a BST in sorted order.</p><button class="btn btn-primary" onclick="showView('sim2')">Start Binary Tree →</button></div>
+<div class="card" data-learncard="advanced"><div class="diff">Advanced · Graphs</div><h3>Graph Explorer</h3><p>Key ideas: BFS explores layer by layer and guarantees the shortest path on an unweighted grid; DFS dives deep and finds a path, but not necessarily the shortest; Dijkstra expands the lowest-cost node next, so it guarantees shortest even when edges have different costs.</p><button class="btn btn-primary" onclick="showView('sim3')">Open Graph Explorer →</button></div>
+</div></div>
+<div class="section"><h3>Why Library — the one-line explanations, collected for revision</h3>
+<p class="muted"><b>Nearly Sorted:</b> Bubble and Insertion barely work because almost everything is already in place — Selection still scans everything, every time.</p>
+<p class="muted"><b>Reversed:</b> the worst case — every pair starts out of order, so swaps hit their maximum.</p>
+<p class="muted"><b>BST rule:</b> smaller goes left, bigger goes right — so Inorder traversal (left, node, right) prints a Binary Search Tree in sorted order, and search only ever walks one root-to-leaf path.</p>
+<p class="muted"><b>BFS &amp; Dijkstra:</b> BFS guarantees the shortest path on an unweighted grid because it explores in layers; Dijkstra guarantees it even with weighted edges because it always expands the lowest-cost node next.</p>
+<p class="muted"><b>DFS:</b> dives deep before backtracking, so it finds a path if one exists — but that first path is usually not the shortest.</p>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="view-dashboard" class="hidden">
+<button class="btn" onclick="showView('home')">← Home</button>
+<div class="section" style="margin-top:12px"><div class="dash-brand"><span class="brand-mark"><svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><rect x="21.5" y="1" width="5" height="5" rx="1" fill="#1C2B28"/><rect x="23" y="5.5" width="2" height="3.5" fill="#1C2B28"/><circle cx="24" cy="27" r="16.5" stroke="#1C2B28" stroke-width="2.8" fill="#FFFFFF"/><line x1="24" y1="27" x2="30.5" y2="20.5" stroke="#1C2B28" stroke-width="2.2" stroke-linecap="round"/><rect x="14.8" y="31" width="3.8" height="5.5" rx="0.8" fill="#0F766E"/><rect x="20.6" y="28" width="3.8" height="8.5" rx="0.8" fill="#0F766E"/><rect x="26.4" y="24" width="3.8" height="12.5" rx="0.8" fill="#0F766E"/><circle cx="28.3" cy="21.2" r="2.1" fill="#B45309"/></svg></span><span class="brand-text"><span class="brand-name">AlgoLab</span><span class="brand-sub">Why So Slow?</span></span></div><h2>My Learning Dashboard</h2><p class="muted">Your progress, scores and full experiment history — saved in this browser only, no account and no server. Run an experiment in any sim and this page updates itself.</p>
+<p style="font-weight:700;margin:14px 0 6px">Overall completion</p><div class="progressbar"><i id="dashOverallBar"></i></div><p id="dashOverallText" class="muted">0 of 3 sims completed</p>
+<div class="dashgrid">
+<div class="stat"><div class="statnum" id="statCompletion">0 / 3</div><div class="muted">Sims completed</div></div>
+<div class="stat"><div class="statnum" id="statPred">No predictions yet</div><div class="muted">Prediction accuracy</div><div class="muted" id="statPredSub" style="font-size:13px"></div></div>
+<div class="stat"><div class="statnum" id="statStreak">1 day</div><div class="muted">Visit streak — days you have opened AlgoLab</div></div>
+</div></div>
+
+<div class="section"><h3>Mastery per concept</h3>
+<div class="masteryrow"><span>Sorting Basics</span><div class="progressbar grow"><i id="masterySortingBar"></i></div><b id="masterySortingLabel">0% — Not started</b></div>
+<div class="masteryrow"><span>Trees</span><div class="progressbar grow"><i id="masteryDCBar"></i></div><b id="masteryDCLabel">0% — Not started</b></div>
+<div class="masteryrow"><span>Graphs</span><div class="progressbar grow"><i id="masteryDSBar"></i></div><b id="masteryDSLabel">0% — Not started</b></div>
+<p class="muted" style="font-size:13px">Mastery comes from your quiz scores (first-try answers). Finish a concept's quiz to fill its bar.</p></div>
+
+<div class="section"><h3>Quiz scores</h3><div id="quizScoresList"></div><p class="muted" style="font-size:13px;margin-bottom:0">Scores count first-try answers, so they show what you actually knew before retrying a question.</p></div>
+
+<div class="grid2">
+<div class="section"><h3>Continue where you left off</h3><p style="font-weight:700" id="continueTitle"></p><p class="muted" id="continueDesc"></p><button class="btn btn-primary" id="continueBtn">Continue →</button></div>
+<div class="section"><h3>Next recommended sim</h3><p style="font-weight:700" id="recTitle"></p><p class="muted" id="recDesc"></p><button class="btn btn-primary" id="recBtn">Open recommended sim →</button></div>
+</div>
+
+<div class="section"><h3>Streak &amp; Daily Challenge</h3><p class="muted" id="dailyDate"></p><p style="font-weight:700;font-size:17px">Beat the Reversed Array</p><p class="muted">Open the Sorting Race, set the pattern to <b>Reversed</b> and size <b>16</b>, predict the winner, then run the race. The finished run lands in your history below automatically.</p>
+<div class="controls"><button class="btn btn-blue" onclick="showView('sim1')">Start Daily Challenge →</button>
+<span style="display:flex;align-items:center;gap:10px"><button class="switch" id="remindToggle" onclick="toggleRemind()" aria-pressed="false" aria-label="Remind me tomorrow"><i></i></button><span><b>Remind me tomorrow</b><br><span class="muted" id="remindState" style="font-size:13px">Off</span></span></span></div></div>
+
+<div class="section"><h3>History log</h3><p class="muted" id="historyCount"></p><div id="historyWrap"></div><div class="controls" style="margin-bottom:0"><button class="btn" id="clearHistoryBtn" onclick="clearHistory(this)">Clear History</button></div></div>
+</div>
+
+<!-- CHALLENGES -->
+<div id="view-challenges" class="hidden">
+<button class="btn" onclick="showView('home')">← Home</button>
+<div class="section" style="margin-top:12px"><h2>Challenges</h2><p class="muted">Small missions that force a prediction or a worst case. Finishing one is detected from your experiment history and quiz progress — no separate submission.</p></div>
+<div class="grid">
+<div class="card"><div class="diff">Daily Challenge</div><h3>Beat the Reversed Array</h3><p>Sorting Race · pattern <b>Reversed</b>, size 16. Predict the winner first, then race. Reversed is the worst case — every pair starts out of order.</p><span class="chip chip-todo" id="chReversed">Not yet</span><button class="btn btn-primary" onclick="showView('sim1')">Go to Sorting Race →</button></div>
+<div class="card"><div class="diff">Mission</div><h3>Grow the Perfect Tree</h3><p>Binary Tree Visualizer · insert the preset sequence <b>50, 30, 70, 20, 40, 60, 80</b>, predict the Inorder result, then run the traversal to check yourself.</p><span class="chip chip-todo" id="chTree">Not yet</span><button class="btn btn-primary" onclick="showView('sim2')">Go to Binary Tree →</button></div>
+<div class="card"><div class="diff">Mission</div><h3>Nearly Sorted Surprise</h3><p>Sorting Race · pattern <b>Nearly Sorted</b>. The O(n²) algorithm everyone dismisses wins this one — run it and explain why using the counters.</p><span class="chip chip-todo" id="chNearly">Not yet</span><button class="btn btn-primary" onclick="showView('sim1')">Go to Sorting Race →</button></div>
+<div class="card"><div class="diff">Mission</div><h3>Shortest Path Pro</h3><p>Graph Explorer · build some walls, then run <b>BFS</b> and <b>DFS</b> on the same grid and compare path lengths — only one of them guarantees the shortest.</p><span class="chip chip-todo" id="chGraph">Not yet</span><button class="btn btn-primary" onclick="showView('sim3')">Go to Graph Explorer →</button></div>
+<div class="card"><div class="diff">Achievement</div><h3>Prediction Pro</h3><p>Get <b>3 correct predictions in a row</b> across any Predict First questions to unlock the Prediction Pro achievement in your notifications.</p><span class="chip chip-todo" id="chPredPro">Not yet</span><p class="muted" id="chPredProNote" style="font-size:13px"></p><button class="btn btn-primary" onclick="showView('sim1')">Make a prediction →</button></div>
+</div>
+</div>
+
+<footer>AlgoLab — Why So Slow? · Solo hackathon prototype · 10 Dec 2026 · All algorithms run for real in your browser — change the input and the counters change with it.</footer>
+</div>
+<script>
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function showView(v){['home','learn','sim1','sim2','sim3','dashboard','challenges'].forEach(function(x){document.getElementById('view-'+x).classList.toggle('hidden',x!==v)});window.scrollTo(0,0); var navFor={home:'home',learn:'learn',sim1:'learn',sim2:'learn',sim3:'learn',dashboard:'dashboard',challenges:'challenges'}[v]; document.querySelectorAll('[data-nav]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-nav')===navFor)}); closeNotifPanel(); if(v==='dashboard')renderDashboard(); if(v==='challenges')renderChallenges()}
+function getDone(k){try{return localStorage.getItem('algolab-'+k)==='1'}catch(e){return false}}
+function setDone(k){try{localStorage.setItem('algolab-'+k,'1')}catch(e){} if(k==='sim1')addNotification('achievement','Achievement unlocked: Sorting Race quiz complete — Sorting Basics tick earned.'); if(k==='sim2')addNotification('achievement','Achievement unlocked: Binary Tree Visualizer quiz complete — BST rules and traversals understood.'); if(k==='sim3')addNotification('achievement','Achievement unlocked: Graph Explorer quiz complete — shortest-path guarantees understood.'); refreshProgress()}
+function resetProgress(){try{['sim1','sim2','sim3','stack','queue','list'].forEach(function(k){localStorage.removeItem('algolab-'+k)}); ['history','predictions','quizscores','notifications','remind','dailyNotifDate'].forEach(function(k){localStorage.removeItem('algolab-'+k)})}catch(e){} seedNotifications(); updateBell(); renderNotifs(); renderDashboard(); renderChallenges(); refreshProgress(); alertDone('Progress, history and scores reset. Reload the page to retake quizzes from scratch.')}
+function alertDone(t){var el=document.getElementById('overallText'); if(el) el.textContent=t}
+function refreshProgress(){var c=0;['sim1','sim2','sim3'].forEach(function(k){var t=document.getElementById('tick-'+k); if(t) t.classList.toggle('on',getDone(k)); if(getDone(k))c++}); var b=document.getElementById('overallBar'); if(b)b.style.width=(c/3*100)+'%'; var tx=document.getElementById('overallText'); if(tx)tx.textContent=c+' of 3 concepts completed'; checkSim3()}
+function checkSim3(){}
+
+/* ---------- Predict helper ---------- */
+function renderPredict(containerId, fbId, options, correctIdx, correctMsg, wrongMsg){
+ var c=document.getElementById(containerId); c.innerHTML='';
+ options.forEach(function(opt,i){var b=document.createElement('button'); b.className='opt'; b.textContent=opt; b.onclick=function(){if(correctIdx>=0&&!c.dataset.counted){c.dataset.counted='1'; recordPrediction(i===correctIdx,predictLabelFor(containerId))} var fb=document.getElementById(fbId); if(i===correctIdx){b.classList.add('correct'); fb.textContent='✓ '+correctMsg; fb.style.color='var(--green)'}else{b.classList.add('wrong'); fb.textContent='✗ '+wrongMsg; fb.style.color='var(--red)'} c.querySelectorAll('.opt').forEach(function(x){if(x!==b)x.disabled=false})}; c.appendChild(b)});
+}
+/* ---------- Quiz helper ---------- */
+function renderQuiz(containerId, fbId, questions, doneKey, onAllDone){
+ var state=questions.map(function(){return false}); var firstTry=questions.map(function(){return null}); var quizLogged=false; var c=document.getElementById(containerId); c.innerHTML='';
+ questions.forEach(function(q,qi){var wrap=document.createElement('div'); wrap.style.marginBottom='16px'; var p=document.createElement('p'); p.innerHTML='<b>Q'+(qi+1)+'.</b> '+q.q; p.className='muted'; p.style.color='var(--ink)'; wrap.appendChild(p); var opts=document.createElement('div'); opts.className='opts';
+  q.options.forEach(function(opt,oi){var b=document.createElement('button'); b.className='opt'; b.textContent=opt; b.onclick=function(){if(firstTry[qi]===null)firstTry[qi]=(oi===q.answer); var fb=document.getElementById(fbId); if(oi===q.answer){b.classList.add('correct'); state[qi]=true; fb.textContent='✓ Correct — '+q.explain; fb.style.color='var(--green)'}else{b.classList.add('wrong'); fb.textContent='✗ Not quite — '+q.explain; fb.style.color='var(--red)'} var done=state.filter(Boolean).length; if(done===questions.length){if(!quizLogged){quizLogged=true; var sc=firstTry.filter(Boolean).length; saveQuizScore(doneKey,sc,questions.length); logHistory({sim:quizLabelFor(doneKey),input:'Knowledge-check quiz',algorithm:'—',comparisons:'—',swaps:'—',result:'Quiz completed',quizScore:sc+'/'+questions.length}); addNotification('quiz','Quiz complete: '+quizLabelFor(doneKey)+' — '+sc+'/'+questions.length+' correct on first tries.')} setDone(doneKey); var f2=document.getElementById(fbId); f2.textContent='🎉 Quiz complete ('+done+'/3) — progress tick saved! '+q.explain; if(onAllDone)onAllDone()} }; opts.appendChild(b)});
+  wrap.appendChild(opts); c.appendChild(wrap)});
+}
+
+/* ---------- Array generation ---------- */
+function genArray(pattern,n){
+ var a=[]; for(var i=0;i<n;i++)a.push(Math.round(15+ (i+1)/n*80));
+ if(pattern==='Sorted')return a.slice();
+ if(pattern==='Reversed')return a.slice().reverse();
+ if(pattern==='Nearly Sorted'){var b=a.slice(); var swaps=Math.max(1,Math.floor(n/6)); for(var s=0;s<swaps;s++){var i=Math.floor(Math.random()*(n-1)); var t=b[i];b[i]=b[i+1];b[i+1]=t} return b}
+ if(pattern==='Duplicates'){var vals=[25,45,65,85]; var b=[]; for(var i=0;i<n;i++)b.push(vals[Math.floor(Math.random()*vals.length)]+Math.floor(Math.random()*4)); return b}
+ // Random: shuffle sorted unique-ish
+ var b=a.map(function(v){return v+Math.floor(Math.random()*6)-3}); for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=b[i];b[i]=b[j];b[j]=t} return b;
+}
+
+/* ---------- Step recorders ---------- */
+function snap(arr,cmp,swp,sorted,comps,swaps,extra){return {arr:arr.slice(),cmp:cmp||[],swp:!!swp,sorted:sorted?sorted.slice():[],comps:comps,swaps:swaps,extra:extra||{}}}
+function bubbleSteps(src){var a=src.slice(),steps=[],comps=0,swaps=0,sorted=[]; steps.push(snap(a,[],false,sorted,0,0)); var n=a.length; for(var i=0;i<n-1;i++){var swapped=false; for(var j=0;j<n-1-i;j++){comps++; var willSwap=a[j]>a[j+1]; steps.push(snap(a,[j,j+1],false,sorted,comps,swaps)); if(willSwap){var t=a[j];a[j]=a[j+1];a[j+1]=t; swaps++; swapped=true; steps.push(snap(a,[j,j+1],true,sorted,comps,swaps))}} sorted.push(n-1-i); steps.push(snap(a,[],false,sorted,comps,swaps)); if(!swapped)break} for(var k=0;k<n;k++)if(sorted.indexOf(k)<0)sorted.push(k); steps.push(snap(a,[],false,sorted,comps,swaps)); return steps}
+function insertionSteps(src){var a=src.slice(),steps=[],comps=0,swaps=0,sorted=[]; steps.push(snap(a,[],false,[],0,0)); for(var i=1;i<a.length;i++){var key=a[i],j=i-1; while(j>=0){comps++; steps.push(snap(a,[j,j+1],false,[],comps,swaps)); if(a[j]>key){a[j+1]=a[j]; swaps++; j--; steps.push(snap(a,[j+1,j+2],true,[],comps,swaps))}else break} a[j+1]=key; steps.push(snap(a,[j+1],false,[],comps,swaps))} steps.push(snap(a,[],false,a.map(function(_,i){return i}),comps,swaps)); return steps}
+function selectionSteps(src){var a=src.slice(),steps=[],comps=0,swaps=0,sorted=[]; steps.push(snap(a,[],false,sorted,0,0)); for(var i=0;i<a.length-1;i++){var min=i; for(var j=i+1;j<a.length;j++){comps++; steps.push(snap(a,[min,j],false,sorted,comps,swaps)); if(a[j]<a[min])min=j} if(min!==i){var t=a[i];a[i]=a[min];a[min]=t; swaps++; steps.push(snap(a,[i,min],true,sorted,comps,swaps))} sorted.push(i); steps.push(snap(a,[],false,sorted,comps,swaps))} sorted.push(a.length-1); steps.push(snap(a,[],false,sorted,comps,swaps)); return steps}
+
+function renderBars(elId, step, mode){
+ var el=document.getElementById(elId); if(!step){el.innerHTML='';return} var max=Math.max.apply(null,step.arr); var html='';
+ step.arr.forEach(function(v,i){var cls='bar'; if(step.sorted&&step.sorted.indexOf(i)>=0)cls+=' sorted'; if(step.cmp&&step.cmp.indexOf(i)>=0)cls+= step.swp?' swp':' cmp'; if(mode==='quick'&&step.extra){if(step.extra.pivot===i)cls='bar pivot'; else if(step.extra.lo!==undefined&&i>=step.extra.lo&&i<=step.extra.hi){cls+= (step.extra.pivotVal!==undefined&&v<=step.extra.pivotVal)?' leftp':' rightp'}} if(mode==='merge'&&step.extra&&step.extra.merging&&i>=step.extra.lo&&i<=step.extra.hi)cls+=' merge'; html+='<div class="'+cls+'" style="height:'+Math.max(6,v/max*100)+'%" title="'+v+'"></div>'});
+ el.innerHTML=html;
+}
+
+/* ---------- SIM 1 ---------- */
+var s1={steps:{},tick:0,timer:null,playing:false,finished:{},base:[],loggedRace:false};
+function s1Build(){var pat=document.getElementById('s1Pattern').value; var n=parseInt(document.getElementById('s1Size').value); document.getElementById('s1SizeLabel').textContent=n; s1.base=genArray(pat==='Nearly Sorted'?'Nearly Sorted':pat,n); if(pat==='Random')s1.base=genArray('Random',n); s1.steps={bubble:bubbleSteps(s1.base),insertion:insertionSteps(s1.base),selection:selectionSteps(s1.base)}; s1.tick=0; s1.finished={}; s1.loggedRace=false; s1Update(); updateS1PredictQ(); updateS1Why('ready')}
+function s1Update(){['bubble','insertion','selection'].forEach(function(k){var steps=s1.steps[k]; if(!steps)return; var idx=Math.min(s1.tick,steps.length-1); var st=steps[idx]; renderBars('bars-'+k,st); document.getElementById('c-'+k).textContent=st.comps; document.getElementById('s-'+k).textContent=st.swaps; document.getElementById('t-'+k).textContent=idx+' / '+(steps.length-1); var panel=document.getElementById('p-'+k); if(idx>=steps.length-1&&steps.length>1){panel.classList.add('winner'); if(!s1.finished[k]){s1.finished[k]=s1.tick; checkS1Winner()}}else panel.classList.remove('winner')})}
+function checkS1Winner(){var order=Object.keys(s1.finished); if(order.length===0)return; var winner=order.reduce(function(a,b){return s1.finished[a]<=s1.finished[b]?a:b}); document.getElementById('s1Status').textContent='🏆 '+winner.charAt(0).toUpperCase()+winner.slice(1)+' Sort finished first (step '+s1.finished[winner]+').'; updateS1Why('done',winner); revealS1Predict(winner); if(order.length===3&&!s1.loggedRace){s1.loggedRace=true; logS1Race(winner)}}
+function s1MaxTick(){return Math.max(s1.steps.bubble.length,s1.steps.insertion.length,s1.steps.selection.length)-1}
+function s1Play(){if(s1.playing)return; s1.playing=true; clearInterval(s1.timer); s1.timer=setInterval(function(){if(s1.tick>=s1MaxTick()){s1Pause(); document.getElementById('s1Status').textContent='Race finished — see the green winner panel.'; return} s1.tick++; s1Update(); if(s1.tick%6===0)updateS1Why('running')},parseInt(document.getElementById('s1Speed').value))}
+function s1Pause(){s1.playing=false; clearInterval(s1.timer)}
+function updateS1PredictQ(){var pat=document.getElementById('s1Pattern').value; document.getElementById('s1PredictQ').innerHTML='On a <b>'+pat+'</b> array, which algorithm will finish first (fewest steps)?'; s1Prediction=null; s1PredRecorded=false; document.getElementById('s1PredictFb').textContent=''; renderPredict('s1PredictOpts','s1PredictFb',['Bubble Sort','Insertion Sort','Selection Sort'],-1,'',''); // rebind with storing
+ var c=document.getElementById('s1PredictOpts'); Array.prototype.forEach.call(c.children,function(b,i){b.onclick=function(){s1Prediction=['bubble','insertion','selection'][i]; document.getElementById('s1PredictFb').textContent='Prediction locked: '+b.textContent+'. Now press Race!'; document.getElementById('s1PredictFb').style.color='var(--indigo)'; Array.prototype.forEach.call(c.children,function(x){x.classList.remove('correct','wrong')}); b.classList.add('correct')}})}
+var s1Prediction=null; var s1PredRecorded=false;
+function revealS1Predict(winner){if(!s1Prediction)return; if(!s1PredRecorded){s1PredRecorded=true; recordPrediction(s1Prediction===winner,'Sorting Race')} var fb=document.getElementById('s1PredictFb'); if(s1Prediction===winner){fb.textContent='✓ Your prediction was right — '+winner+' won!'; fb.style.color='var(--green)'}else{fb.textContent='✗ You predicted '+s1Prediction+', but '+winner+' won. The input pattern changed the race — that is the lesson.'; fb.style.color='var(--red)'}}
+function updateS1Why(phase,winner){var pat=document.getElementById('s1Pattern').value; var el=document.getElementById('s1Why'); var b=s1.steps.bubble,ins=s1.steps.insertion,sel=s1.steps.selection; if(!b)return; var bl=b[b.length-1],il=ins[ins.length-1],sl=sel[sel.length-1];
+ if(pat==='Reversed')el.textContent='Reversed is the worst case for everyone: every pair starts out of order. Final counts — Bubble: '+bl.comps+' comparisons / '+bl.swaps+' swaps · Insertion: '+il.comps+' / '+il.swaps+' shifts · Selection: '+sl.comps+' / only '+sl.swaps+' swaps. Selection swaps least, but still compares everything, so it rarely wins on steps.';
+ else if(pat==='Nearly Sorted')el.textContent='Nearly Sorted is Bubble\u2019s superpower: it swaps neighbours and stops early after one clean pass, and Insertion barely shifts anything. Final counts — Bubble: '+bl.comps+' comparisons / '+bl.swaps+' swaps · Insertion: '+il.comps+' / '+il.swaps+' · Selection still does '+sl.comps+' comparisons because it scans the whole unsorted part every time. Same O(n\u00B2) label, completely different real work.';
+ else if(pat==='Duplicates')el.textContent='With many duplicates, lots of comparisons end in \u201Cequal \u2014 no swap\u201D, so swap counts drop. Bubble: '+bl.swaps+' swaps · Insertion: '+il.swaps+' shifts · Selection: '+sl.swaps+' swaps. Equal keys are cheap for Bubble and Insertion, but Selection still pays full comparison cost.';
+ else el.textContent='On Random data all three do roughly n\u00B2/2 comparisons. Final counts — Bubble: '+bl.comps+' comp / '+bl.swaps+' swaps · Insertion: '+il.comps+' / '+il.swaps+' · Selection: '+sl.comps+' / '+sl.swaps+'. Selection always minimises swaps; Insertion usually wins on random data because it stops scanning early.'}
+document.getElementById('s1Pattern').addEventListener('change',function(){s1Pause(); s1Build()});
+document.getElementById('s1Size').addEventListener('input',function(){s1Pause(); s1Build()});
+document.getElementById('s1Speed').addEventListener('change',function(){if(s1.playing){s1Pause(); s1Play()}});
+document.getElementById('s1Race').onclick=function(){if(s1.tick>=s1MaxTick()){s1.tick=0;s1.finished={};s1.loggedRace=false;s1Update()} s1Play()};
+document.getElementById('s1Pause').onclick=s1Pause;
+document.getElementById('s1Reset').onclick=function(){s1Pause(); s1.tick=0; s1.finished={}; s1.loggedRace=false; s1Update(); document.getElementById('s1Status').textContent='Reset — press Race.'; updateS1Why('ready')};
+document.getElementById('s1Shuffle').onclick=function(){s1Pause(); s1Build(); document.getElementById('s1Status').textContent='New array generated — predict, then Race.'};
+
+/* ---------- SIM 2: Binary Search Tree ---------- */
+var bstRoot=null, bstCount=0, bstBusy=false;
+function bstNode(v){return {v:v,left:null,right:null}}
+function bstContains(v){var n=bstRoot; while(n){if(v===n.v)return true; n=v<n.v?n.left:n.right} return false}
+function bstInsertSync(v){var path=[]; if(!bstRoot){bstRoot=bstNode(v); bstCount++; return path} var n=bstRoot; while(true){path.push(n.v); if(v<n.v){if(!n.left){n.left=bstNode(v); break} n=n.left}else{if(!n.right){n.right=bstNode(v); break} n=n.right}} bstCount++; return path}
+function bstLayout(){var edges=[], idx=0, maxD=0; function walk(n,d){if(!n)return; walk(n.left,d+1); n._x=idx++; n._y=d; if(d>maxD)maxD=d; walk(n.right,d+1); if(n.left)edges.push([n,n.left]); if(n.right)edges.push([n,n.right])} walk(bstRoot,0); return {edges:edges,count:idx,maxDepth:maxD}}
+function bstRender(hl){hl=hl||{}; var wrap=document.getElementById('treeWrap'); if(!bstRoot){wrap.innerHTML='<p class="muted" style="text-align:center;padding:24px 0">Empty tree. The first value you insert becomes the root.</p>'; return} var L=bstLayout(); var sx=58, sy=76, pad=32; var W=Math.max(240,L.count*sx+pad*2), H=(L.maxDepth+1)*sy+pad; var out='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Binary search tree diagram">'; L.edges.forEach(function(e){out+='<line class="tedge" x1="'+(pad+e[0]._x*sx)+'" y1="'+(pad+e[0]._y*sy)+'" x2="'+(pad+e[1]._x*sx)+'" y2="'+(pad+e[1]._y*sy)+'"/>'}); (function draw(n){if(!n)return; out+='<g class="tnode '+(hl[n.v]||'')+'"><circle cx="'+(pad+n._x*sx)+'" cy="'+(pad+n._y*sy)+'" r="20"/><text x="'+(pad+n._x*sx)+'" y="'+(pad+n._y*sy)+'" text-anchor="middle" dy=".35em">'+n.v+'</text></g>'; draw(n.left); draw(n.right)})(bstRoot); out+='</svg>'; wrap.innerHTML=out}
+function bstSetStatus(t){document.getElementById('bstStatus').textContent=t}
+function bstSetWhy(t){document.getElementById('bstWhy').textContent=t}
+function bstInsertMany(values,label){if(bstBusy)return; var todo=values.filter(function(v){return !bstContains(v)}); var skipped=values.length-todo.length; if(!todo.length){bstSetStatus('Nothing new to insert — those values are already in the tree.'); return} bstBusy=true; var i=0, inserted=[]; function step(){if(i>=todo.length){bstBusy=false; bstRender({}); bstSetStatus('Inserted '+inserted.join(', ')+' · Tree now has '+bstCount+' node'+(bstCount===1?'':'s')+'.'); logHistory({sim:'Binary Tree Visualizer',input:label+': '+values.join(', '),algorithm:'BST Insert',comparisons:'—',swaps:'—',result:'Inserted '+inserted.length+' value'+(inserted.length===1?'':'s')+(skipped?' · '+skipped+' duplicate'+(skipped===1?'':'s')+' skipped':'')+' · Tree size '+bstCount,quizScore:'—'}); return} var v=todo[i]; var path=bstInsertSync(v); var hl={}; path.forEach(function(x){hl[x]='path'}); hl[v]='new'; bstRender(hl); inserted.push(v); if(path.length){bstSetWhy('Inserting '+v+': it walked '+path.join(' → ')+' and went '+(v<path[path.length-1]?'left (smaller than '+path[path.length-1]+')':'right (bigger than '+path[path.length-1]+')')+' into its empty spot. Smaller always goes left, bigger always goes right.')}else{bstSetWhy('The tree was empty, so '+v+' becomes the root — every later insert will be compared against it first.')} i++; setTimeout(step,560)} step()}
+function bstInsertFromInput(){var v=parseInt(document.getElementById('bstValue').value); if(isNaN(v)){bstSetStatus('Type a number first.'); return} if(bstContains(v)){bstSetStatus(v+' is already in the tree — this BST does not store duplicates.'); return} bstInsertMany([v],'Single insert')}
+function bstPreset(){bstClearSilent(); bstInsertMany([50,30,70,20,40,60,80],'Preset sequence')}
+function bstRandom(){bstClearSilent(); var vals=[]; while(vals.length<7){var v=5+Math.floor(Math.random()*95); if(vals.indexOf(v)<0)vals.push(v)} bstInsertMany(vals,'Random values')}
+function bstClearSilent(){bstRoot=null; bstCount=0; bstRender({}); document.getElementById('bstTravOut').textContent='— run a traversal —'}
+function bstClear(){bstClearSilent(); bstSetStatus('Tree cleared. Insert the preset sequence to restart the mission.')}
+function bstSearchFromInput(){if(bstBusy)return; var v=parseInt(document.getElementById('bstSearch').value); if(isNaN(v)){bstSetStatus('Type a number to search for.'); return} if(!bstRoot){bstSetStatus('The tree is empty — nothing to search.'); return} var path=[], n=bstRoot, found=false; while(n){path.push(n.v); if(v===n.v){found=true; break} n=v<n.v?n.left:n.right} bstBusy=true; var i=0; function step(){if(i>=path.length){bstBusy=false; var hl={}; path.forEach(function(x){hl[x]='path'}); if(found)hl[v]='found'; bstRender(hl); if(found){bstSetStatus('Found '+v+' in '+path.length+' comparison'+(path.length===1?'':'s')+' — path: '+path.join(' → ')+'.'); bstSetWhy('Search uses the same rule as insert: each comparison threw away a whole subtree, so '+v+' was found in '+path.length+' steps instead of checking all '+bstCount+' nodes.')}else{bstSetStatus('Not found: '+v+' is not in the tree — the search fell off a null child after visiting '+path.join(' → ')+'.'); bstSetWhy('Search for '+v+' followed the BST rule at every node and ran out of tree — that proves '+v+' is absent without checking every node. Only the '+path.length+' nodes on one path were visited.')} logHistory({sim:'Binary Tree Visualizer',input:'Search '+v,algorithm:'BST Search',comparisons:path.length+' comparisons',swaps:'—',result:(found?'Found':'Not found')+' · Path: '+path.join(' → '),quizScore:'—'}); return} var hl={}; for(var j=0;j<=i;j++)hl[path[j]]='path'; bstRender(hl); bstSetStatus('Searching for '+v+'… at node '+path[i]+' ('+(v===path[i]?'match!':v<path[i]?'go left — smaller':'go right — bigger')+')'); i++; setTimeout(step,480)} step()}
+function bstTraverse(type){if(bstBusy)return; if(!bstRoot){bstSetStatus('The tree is empty — insert some values first.'); return} var order=[]; function inn(n){if(!n)return; inn(n.left); order.push(n.v); inn(n.right)} function pre(n){if(!n)return; order.push(n.v); pre(n.left); pre(n.right)} function post(n){if(!n)return; post(n.left); post(n.right); order.push(n.v)} if(type==='in')inn(bstRoot); else if(type==='pre')pre(bstRoot); else post(bstRoot); var name=type==='in'?'Inorder':type==='pre'?'Preorder':'Postorder'; bstBusy=true; var i=0; var outEl=document.getElementById('bstTravOut'); outEl.textContent=''; function step(){if(i>=order.length){bstBusy=false; bstSetStatus(name+' traversal complete: '+order.join(', ')+'.'); if(type==='in')bstSetWhy('Inorder visits left subtree, then the node, then right subtree — and because smaller values always live on the left in a BST, Inorder prints the values in sorted order: '+order.join(', ')+'.'); else if(type==='pre')bstSetWhy('Preorder visits the node before its children — root first ('+order[0]+'). It is the order you would use to copy or save the tree\u2019s exact shape.'); else bstSetWhy('Postorder visits both children before the node — leaves first, root last ('+order[order.length-1]+'). It is the order you would use to safely delete or free the whole tree.'); logHistory({sim:'Binary Tree Visualizer',input:name+' traversal',algorithm:'BST '+name,comparisons:order.length+' nodes visited',swaps:'—',result:order.join(', '),quizScore:'—'}); return} var hl={}; for(var j=0;j<=i;j++)hl[order[j]]='visit'; bstRender(hl); outEl.textContent=order.slice(0,i+1).join(' → '); i++; setTimeout(step,430)} step()}
+function bstInit(){bstRender({})}
+renderPredict('bstPredictOpts','bstPredictFb',['50, 30, 20, 40, 70, 60, 80 — the insertion order','20, 30, 40, 50, 60, 70, 80 — fully sorted','20, 40, 30, 60, 80, 70, 50 — leaves first'],1,'Exactly — Inorder on a BST always comes out sorted, because it visits left (smaller), node, then right (bigger). Insert the preset sequence, then run Inorder and watch it happen.','Inorder means left subtree, node, right subtree. In a BST the left holds smaller values and the right holds bigger ones — so the output cannot be anything but sorted.');
+
+/* ---------- SIM 3: Graph Explorer ---------- */
+var GROWS=10, GCOLS=16;
+var gWalls={}, gStart={r:4,c:2}, gEnd={r:4,c:13};
+var gAnim={order:[],path:[],idx:0,timer:null,playing:false,logged:true,found:false,algo:'bfs'};
+var gPaint=false, gPaintVal=true;
+function gKey(r,c){return r+','+c}
+function gIsWall(r,c){return !!gWalls[gKey(r,c)]}
+function gDefaultWalls(){gWalls={}; for(var r=0;r<=6;r++)gWalls[gKey(r,8)]=true; for(var r2=3;r2<=9;r2++)gWalls[gKey(r2,11)]=true}
+function gNeighbors(r,c){var out=[]; [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){var nr=r+d[0],nc=c+d[1]; if(nr>=0&&nr<GROWS&&nc>=0&&nc<GCOLS&&!gIsWall(nr,nc))out.push({r:nr,c:nc})}); return out}
+function gRunAlgo(algo){var visited={}, prev={}, order=[], dist={}; var sk=gKey(gStart.r,gStart.c), ek=gKey(gEnd.r,gEnd.c); function finish(){var path=[], k=ek; while(k){path.unshift(k); k=prev[k]} return {order:order,path:path,found:true}} function noPath(){return {order:order,path:[],found:false}}
+ if(algo==='dfs'){var stack=[{r:gStart.r,c:gStart.c}]; visited[sk]=true; while(stack.length){var cur=stack.pop(); var ck=gKey(cur.r,cur.c); order.push(ck); if(ck===ek)return finish(); gNeighbors(cur.r,cur.c).forEach(function(nb){var nk=gKey(nb.r,nb.c); if(!visited[nk]){visited[nk]=true; prev[nk]=ck; stack.push(nb)}})} return noPath()}
+ if(algo==='bfs'){var q=[{r:gStart.r,c:gStart.c}]; visited[sk]=true; while(q.length){var cur2=q.shift(); var ck2=gKey(cur2.r,cur2.c); order.push(ck2); if(ck2===ek)return finish(); gNeighbors(cur2.r,cur2.c).forEach(function(nb){var nk=gKey(nb.r,nb.c); if(!visited[nk]){visited[nk]=true; prev[nk]=ck2; q.push(nb)}})} return noPath()}
+ dist[sk]=0; var pq=[{r:gStart.r,c:gStart.c,d:0}]; while(pq.length){var bi=0; for(var i=1;i<pq.length;i++)if(pq[i].d<pq[bi].d)bi=i; var cur3=pq.splice(bi,1)[0]; var ck3=gKey(cur3.r,cur3.c); if(visited[ck3])continue; visited[ck3]=true; order.push(ck3); if(ck3===ek)return finish(); gNeighbors(cur3.r,cur3.c).forEach(function(nb){var nk=gKey(nb.r,nb.c); var nd=cur3.d+1; if(dist[nk]===undefined||nd<dist[nk]){dist[nk]=nd; prev[nk]=ck3; pq.push({r:nb.r,c:nb.c,d:nd})}})} return noPath()}
+function gBuildGrid(){var g=document.getElementById('graphGrid'); g.innerHTML=''; for(var r=0;r<GROWS;r++){for(var c=0;c<GCOLS;c++){var d=document.createElement('div'); d.className='gcell'; d.setAttribute('data-r',r); d.setAttribute('data-c',c); d.setAttribute('aria-label','Cell row '+(r+1)+' column '+(c+1)); g.appendChild(d)}} gRender()}
+function gRender(){var grid=document.getElementById('graphGrid'); if(!grid||!grid.children.length)return; var visitedSet={}, frontierSet={}, pathSet={}; var upto=Math.min(gAnim.idx,gAnim.order.length); for(var i=0;i<upto;i++)visitedSet[gAnim.order[i]]=true; var finished=gAnim.order.length>0&&gAnim.idx>=gAnim.order.length; if(finished&&gAnim.found)gAnim.path.forEach(function(k){pathSet[k]=true}); if(!finished&&upto>0){Object.keys(visitedSet).forEach(function(k){var parts=k.split(','); gNeighbors(+parts[0],+parts[1]).forEach(function(nb){var nk=gKey(nb.r,nb.c); if(!visitedSet[nk])frontierSet[nk]=true})})} var current=(!finished&&gAnim.idx>0)?gAnim.order[gAnim.idx-1]:null; for(var j=0;j<grid.children.length;j++){var cell=grid.children[j]; var r=+cell.getAttribute('data-r'), c=+cell.getAttribute('data-c'); var k=gKey(r,c); var cls='gcell'; var label=''; if(pathSet[k])cls+=' path'; else if(k===current)cls+=' current'; else if(frontierSet[k])cls+=' frontier'; else if(visitedSet[k])cls+=' visited'; if(gIsWall(r,c))cls+=' wall'; if(r===gStart.r&&c===gStart.c){cls+=' start'; label='S'} if(r===gEnd.r&&c===gEnd.c){cls+=' end'; label='E'} cell.className=cls; cell.textContent=label} document.getElementById('gVisited').textContent=upto; document.getElementById('gPathLen').textContent=finished?(gAnim.found?(gAnim.path.length-1)+' steps':'No path'):'—'}
+function gAlgoName(){return {bfs:'BFS',dfs:'DFS',dijkstra:'Dijkstra'}[gAnim.algo]||'BFS'}
+function gCompute(){gAnim.algo=document.getElementById('gAlgo').value; var res=gRunAlgo(gAnim.algo); gAnim.order=res.order; gAnim.path=res.path; gAnim.found=res.found; gAnim.idx=0; gAnim.logged=false; document.getElementById('gAlgoName').textContent=gAlgoName(); gRender()}
+function gFinish(){gPause(); if(gAnim.logged)return; gAnim.logged=true; var name=gAlgoName(), visited=gAnim.order.length, plen=gAnim.found?gAnim.path.length-1:null, wallsN=Object.keys(gWalls).length; document.getElementById('gStatus').textContent=gAnim.found?(name+' reached End: visited '+visited+' nodes, path length '+plen+' steps.'):(name+' explored '+visited+' nodes but End is unreachable — clear some walls and try again.'); var why=document.getElementById('graphWhy'); if(!gAnim.found)why.textContent='No path exists with these walls: every route from Start to End is blocked, so BFS, DFS and Dijkstra would all fail here. Clear a gap in the walls and run again.'; else if(gAnim.algo==='bfs')why.textContent='BFS explored layer by layer — every node at distance d is visited before any node at distance d+1 — so the first time it reached End it had used the shortest possible route: '+plen+' steps, visiting '+visited+' nodes.'; else if(gAnim.algo==='dfs')why.textContent='DFS dived deep before backtracking, so it reached End by a path of '+plen+' steps after visiting '+visited+' nodes — but nothing in DFS checks shorter alternatives, so this path is not guaranteed to be the shortest. Run BFS on the same walls and compare the path length.'; else why.textContent='Dijkstra always expands the lowest-cost unvisited node next; with every step costing 1, End is settled with the smallest possible distance — '+plen+' steps, visiting '+visited+' nodes. Unlike BFS, it still guarantees the shortest path when edges have different costs.'; logHistory({sim:'Graph Explorer',input:'Grid '+GROWS+'×'+GCOLS+', '+wallsN+' walls',algorithm:name,comparisons:visited+' nodes visited',swaps:gAnim.found?('Path length '+plen):'No path',result:gAnim.found?(gAnim.algo==='dfs'?'Path found (not guaranteed shortest)':'Shortest path found'):'No path — End unreachable',quizScore:'—'})}
+function gPause(){gAnim.playing=false; clearInterval(gAnim.timer); var b=document.getElementById('gPlay'); if(b)b.textContent='▶ Play'}
+function gStepOnce(){if(!gAnim.order.length)gCompute(); if(gAnim.idx<gAnim.order.length){gAnim.idx++; gRender()} if(gAnim.idx>=gAnim.order.length)gFinish()}
+function gPlay(){if(gAnim.playing){gPause(); return} if(!gAnim.order.length||gAnim.idx>=gAnim.order.length)gCompute(); gAnim.playing=true; document.getElementById('gPlay').textContent='⏸ Pause'; clearInterval(gAnim.timer); gAnim.timer=setInterval(function(){if(gAnim.idx>=gAnim.order.length){gFinish(); return} gAnim.idx++; gRender(); if(gAnim.idx>=gAnim.order.length)gFinish()},parseInt(document.getElementById('gSpeed').value))}
+function gResetAnim(){gPause(); gAnim.order=[]; gAnim.path=[]; gAnim.idx=0; gAnim.logged=true; gAnim.found=false; gRender()}
+function gPaintCell(cell){if(!cell)return; if((cell.r===gStart.r&&cell.c===gStart.c)||(cell.r===gEnd.r&&cell.c===gEnd.c))return; if(gPaintVal)gWalls[gKey(cell.r,cell.c)]=true; else delete gWalls[gKey(cell.r,cell.c)]; gAnim.order=[]; gAnim.path=[]; gAnim.idx=0; gAnim.logged=true; gRender()}
+function graphInit(){gDefaultWalls(); gBuildGrid(); document.getElementById('gPlay').onclick=gPlay; document.getElementById('gStep').onclick=function(){gPause(); gStepOnce()}; document.getElementById('gReset').onclick=function(){gResetAnim(); document.getElementById('gStatus').textContent='Reset — press Play to run again.'}; document.getElementById('gClearWalls').onclick=function(){gWalls={}; gResetAnim(); document.getElementById('gStatus').textContent='Walls cleared — press Play.'}; document.getElementById('gAlgo').addEventListener('change',function(){gResetAnim(); gAnim.algo=this.value; document.getElementById('gAlgoName').textContent=gAlgoName(); document.getElementById('gStatus').textContent='Algorithm set to '+gAlgoName()+' — press Play.'}); document.getElementById('gSpeed').addEventListener('change',function(){if(gAnim.playing){gPause(); gPlay()}}); var grid=document.getElementById('graphGrid'); function cellFromEvent(e){var t=e.target; if(!t||!t.getAttribute||t.getAttribute('data-r')===null)return null; return {r:+t.getAttribute('data-r'),c:+t.getAttribute('data-c')}} grid.addEventListener('pointerdown',function(e){var cell=cellFromEvent(e); if(!cell)return; if((cell.r===gStart.r&&cell.c===gStart.c)||(cell.r===gEnd.r&&cell.c===gEnd.c))return; gPaintVal=!gIsWall(cell.r,cell.c); gPaint=true; gPaintCell(cell); document.getElementById('gStatus').textContent='Walls updated ('+Object.keys(gWalls).length+') — press Play to run.'; e.preventDefault()}); grid.addEventListener('pointerover',function(e){if(!gPaint)return; gPaintCell(cellFromEvent(e))}); window.addEventListener('pointerup',function(){gPaint=false})}
+renderPredict('graphPredictOpts','graphPredictFb',['BFS — it explores layer by layer','Dijkstra — it expands the cheapest node first','DFS — it dives deep along one route before backtracking'],2,'Exactly — BFS and Dijkstra both guarantee the shortest path here, but DFS commits to one deep route and only backtracks when stuck, so its first path home is often a long one. Run all three on the same walls and compare.','Think about how each one explores: BFS expands in layers of distance and Dijkstra by lowest cost — both are shortest-path guarantees. DFS just charges down one corridor at a time.');
+
+/* ---------- Quizzes ---------- */
+renderQuiz('quiz-sim1','fb-sim1',[
+ {q:'What is the worst-case Big-O of Bubble, Insertion and Selection Sort?',options:['O(n)','O(n log n)','O(n\u00B2)','O(1)'],answer:2,explain:'All three are O(n\u00B2) worst case — yet the race shows their real step counts differ hugely by input.'},
+ {q:'Why can Bubble Sort beat the others on a Nearly Sorted array?',options:['It uses extra memory','It swaps neighbours and can stop after one clean pass with no swaps','It picks the minimum every pass','It divides the array in half'],answer:1,explain:'Bubble\u2019s early exit after a swap-free pass makes it near O(n) on nearly sorted data. Selection has no such shortcut.'},
+ {q:'Which sort always makes the fewest swaps?',options:['Bubble Sort','Insertion Sort','Selection Sort','They are always equal'],answer:2,explain:'Selection finds the minimum and swaps at most once per pass — at most n\u22121 swaps total, even though its comparisons stay high.'}],'sim1');
+renderQuiz('quiz-sim2','fb-sim2',[
+ {q:'Inorder traversal of a Binary Search Tree always prints the values…',options:['In insertion order','In sorted order','In reverse order'],answer:1,explain:'Left subtree (smaller), node, right subtree (bigger) — that walk is exactly sorted order. Try it on the preset tree above.'},
+ {q:'In a BST, every value in the left subtree of a node is…',options:['Bigger than the node','Smaller than the node','Placed randomly'],answer:1,explain:'That one rule — smaller left, bigger right — is what makes search fast: each comparison throws away a whole subtree.'},
+ {q:'Searching a balanced BST is fast because…',options:['It checks every node anyway','Each comparison discards a whole subtree, so it takes O(log n) steps','The values are stored in a sorted array'],answer:1,explain:'You only walk one root-to-leaf path. In the 7-node preset tree that is at most 3 comparisons.'}],'sim2');
+renderQuiz('quiz-sim3','fb-sim3',[
+ {q:'BFS guarantees the shortest path on an unweighted grid because…',options:['It goes deep first','It explores in layers of increasing distance from Start','It visits the fewest nodes'],answer:1,explain:'Layer by layer means the first time BFS reaches a cell, it has used the fewest possible steps to get there.'},
+ {q:'Dijkstra\u2019s shortest-path guarantee comes from…',options:['Always expanding the lowest-cost unvisited node next','Restarting the search from scratch each step','Avoiding walls'],answer:0,explain:'The cheapest unsettled node can never be reached more cheaply later, so its distance is final when it is expanded.'},
+ {q:'DFS on a grid…',options:['Always finds the shortest path','Finds a path if one exists, but it may be far longer than the shortest','Can never reach the End'],answer:1,explain:'DFS commits to one deep route before trying alternatives — great for exploring a maze, not for shortest paths.'}],'sim3');
+
+/* ---------- Dashboard v1: storage, history, predictions, notifications ---------- */
+function lsGet(k,f){try{var v=localStorage.getItem('algolab-'+k); return v==null?f:JSON.parse(v)}catch(e){return f}}
+function lsSet(k,v){try{localStorage.setItem('algolab-'+k,JSON.stringify(v))}catch(e){}}
+function fmtDT(ts){var d=new Date(ts); return d.toLocaleDateString()+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function getHistory(){var h=lsGet('history',[]); return Array.isArray(h)?h:[]}
+function logHistory(entry){var h=getHistory(); entry.ts=Date.now(); entry.id=entry.ts+'-'+Math.floor(Math.random()*100000); h.unshift(entry); if(h.length>150)h=h.slice(0,150); lsSet('history',h); renderDashboard(); renderChallenges()}
+function clearHistory(btn){if(btn.getAttribute('data-arm')){lsSet('history',[]); btn.removeAttribute('data-arm'); btn.textContent='Clear History'; renderDashboard()}else{btn.setAttribute('data-arm','1'); btn.textContent='Tap again to confirm clear'; setTimeout(function(){btn.removeAttribute('data-arm'); btn.textContent='Clear History'},3500)}}
+function getPred(){var p=lsGet('predictions',{correct:0,total:0,streak:0,best:0}); if(typeof p.correct!=='number')p={correct:0,total:0,streak:0,best:0}; return p}
+function recordPrediction(ok,label){var p=getPred(); p.total+=1; if(ok){p.correct+=1; p.streak+=1; if(p.streak>p.best)p.best=p.streak; if(p.streak===3)addNotification('achievement','Achievement unlocked: Prediction Pro — 3 correct predictions in a row.')}else{p.streak=0} lsSet('predictions',p); logHistory({sim:(label||'Prediction')+' — Predict First',input:'Prediction made before running',algorithm:'—',comparisons:'—',swaps:'—',result:ok?'Prediction correct':'Prediction wrong',quizScore:'—'})}
+function predictLabelFor(id){return {'bstPredictOpts':'Binary Tree Visualizer','graphPredictOpts':'Graph Explorer'}[id]||'Prediction'}
+function quizLabelFor(k){return {'sim1':'Sorting Race','sim2':'Binary Tree Visualizer','sim3':'Graph Explorer'}[k]||k}
+function saveQuizScore(k,sc,total){var s=lsGet('quizscores',{}); if(!s[k]||sc>=(s[k].correct||0)){s[k]={correct:sc,total:total,ts:Date.now()}; lsSet('quizscores',s)}}
+function getNotifs(){var n=lsGet('notifications',[]); return Array.isArray(n)?n:[]}
+function addNotification(type,text){var n=getNotifs(); for(var i=0;i<n.length;i++){if(n[i].text===text)return} n.unshift({id:Date.now()+'-'+Math.floor(Math.random()*100000),type:type,text:text,ts:Date.now(),read:false}); if(n.length>40)n=n.slice(0,40); lsSet('notifications',n); updateBell(); renderNotifs()}
+function seedNotifications(){if(!getDone('sim1'))addNotification('mission',"You haven't finished the Sorting Race — pick Reversed, predict a winner, then run the race."); if(!getDone('sim2'))addNotification('mission',"You haven't finished the Binary Tree mission — insert 50, 30, 70, 20, 40, 60, 80 and predict the Inorder traversal."); if(!getDone('sim3'))addNotification('mission',"You haven't finished the Graph Explorer mission — find the shortest path from Start to End and compare BFS vs DFS."); var today=new Date().toDateString(); if(lsGet('dailyNotifDate','')!==today){lsSet('dailyNotifDate',today); addNotification('daily','New Daily Challenge available: Beat the Reversed Array — Sorting Race, Reversed, size 16.')}}
+function updateBell(){var dot=document.getElementById('bellDot'); if(!dot)return; var unread=getNotifs().some(function(n){return !n.read}); dot.classList.toggle('hidden',!unread)}
+function renderNotifs(){var el=document.getElementById('notifList'); if(!el)return; var n=getNotifs(); if(!n.length){el.innerHTML='<p class="muted">No notifications yet — finish a mission or unlock an achievement and it will land here.</p>'; return} el.innerHTML=n.map(function(x){return '<div class="notif'+(x.read?'':' unread')+'"><div>'+esc(x.text)+'</div><div class="notif-time">'+fmtDT(x.ts)+(x.read?'':' · unread')+'</div></div>'}).join('')}
+function toggleNotifs(force){var p=document.getElementById('notifPanel'); if(!p)return; var show=(typeof force==='boolean')?force:p.classList.contains('hidden'); p.classList.toggle('hidden',!show); if(show)renderNotifs()}
+function closeNotifPanel(){var p=document.getElementById('notifPanel'); if(p)p.classList.add('hidden')}
+function markAllRead(){var n=getNotifs(); n.forEach(function(x){x.read=true}); lsSet('notifications',n); updateBell(); renderNotifs()}
+function getStreak(){return lsGet('streak',{count:1,last:new Date().toDateString()})}
+function initVisits(){var today=new Date().toDateString(); var vc=lsGet('visitCount',0)+1; lsSet('visitCount',vc); var st=lsGet('streak',{count:0,last:''}); if(st.last!==today){var y=new Date(Date.now()-86400000).toDateString(); st.count=(st.last===y)?st.count+1:1; st.last=today; lsSet('streak',st)} var r=lsGet('remind',null); if(r&&r.on&&r.atVisit&&vc>=r.atVisit&&!r.shown){r.shown=true; lsSet('remind',r); var b=document.getElementById('remindBanner'); if(b)b.classList.remove('hidden')}}
+function toggleRemind(){var vc=lsGet('visitCount',1); var r=lsGet('remind',null); if(r&&r.on&&!r.shown){lsSet('remind',{on:false})}else{lsSet('remind',{on:true,atVisit:vc+1,shown:false})} renderDashboard()}
+function dismissBanner(){var b=document.getElementById('remindBanner'); if(b)b.classList.add('hidden')}
+function masteryPct(key){var s=lsGet('quizscores',{}); var k=(key==='sorting')?'sim1':(key==='dc')?'sim2':'sim3'; if(s[k]&&s[k].total)return Math.round(s[k].correct/s[k].total*100); return getDone(k)?100:0}
+function masteryLabel(p){return p>=100?'Mastered':p>=70?'Strong':p>=40?'In progress':p>0?'Just started':'Not started'}
+function nextStep(){if(!getDone('sim1'))return {view:'sim1',title:'Sorting Race — finish the Sorting Basics quiz',desc:'Run a race on Reversed and on Nearly Sorted, then complete the 3-question Sorting & Big-O quiz to earn the first tick.'}; if(!getDone('sim2'))return {view:'sim2',title:'Binary Tree Visualizer — grow the preset tree',desc:'Insert 50, 30, 70, 20, 40, 60, 80, predict the Inorder result, run the traversal, then finish the BST quiz.'}; if(!getDone('sim3'))return {view:'sim3',title:'Graph Explorer — the shortest-path mission',desc:'Predict which algorithm can miss the shortest path, then run BFS, DFS and Dijkstra on the same walls and finish the Graph Search quiz.'}; return {view:'challenges',title:'All 3 sims complete — take a Challenge',desc:'Every sim is ticked off. Keep the streak alive with Beat the Reversed Array, or chase the Prediction Pro achievement.'}}
+function logS1Race(winner){var pat=document.getElementById('s1Pattern').value; var n=document.getElementById('s1Size').value; var names={bubble:'Bubble Sort',insertion:'Insertion Sort',selection:'Selection Sort'}; ['bubble','insertion','selection'].forEach(function(k){var steps=s1.steps[k]; if(!steps||!steps.length)return; var last=steps[steps.length-1]; logHistory({sim:'Sorting Race',input:pat+', size '+n,algorithm:names[k],comparisons:last.comps,swaps:last.swaps,result:(k===winner?'Winner — finished first':'Finished'),quizScore:'—'})})}
+function filterLearn(f,btn){document.querySelectorAll('[data-learncard]').forEach(function(c){c.style.display=(f==='all'||c.getAttribute('data-learncard')===f)?'':'none'}); document.querySelectorAll('[data-learnfilter]').forEach(function(b){b.classList.toggle('active',b===btn)})}
+function renderDashboard(){var t=document.getElementById('dashOverallText'); if(!t)return; var done=['sim1','sim2','sim3'].filter(function(k){return getDone(k)}).length; t.textContent=done+' of 3 sims completed'; document.getElementById('dashOverallBar').style.width=(done/3*100)+'%'; document.getElementById('statCompletion').textContent=done+' / 3'; var p=getPred(); document.getElementById('statPred').textContent=p.total?(p.correct+' / '+p.total+' ('+Math.round(p.correct/p.total*100)+'%)'):'No predictions yet'; document.getElementById('statPredSub').textContent=p.total?('Correct predictions out of all predictions · current streak '+p.streak+' · best streak '+p.best):'Answer any Predict First question to start your score.'; var st=getStreak(); document.getElementById('statStreak').textContent=st.count+(st.count===1?' day':' days'); var s=lsGet('quizscores',{}); document.getElementById('quizScoresList').innerHTML=[['Sorting Race — Sorting & Big-O','sim1'],['Binary Tree Visualizer — BST','sim2'],['Graph Explorer — Graph Search','sim3']].map(function(r){var v=s[r[1]]; return '<div class="scorerow"><span>'+r[0]+'</span><b>'+(v?v.correct+' / '+v.total+' first-try':(getDone(r[1])?'Completed':'Not attempted'))+'</b></div>'}).join(''); [['sorting','masterySorting'],['dc','masteryDC'],['ds','masteryDS']].forEach(function(pair){var pct=masteryPct(pair[0]); var bar=document.getElementById(pair[1]+'Bar'); if(bar)bar.style.width=pct+'%'; var lab=document.getElementById(pair[1]+'Label'); if(lab)lab.textContent=pct+'% — '+masteryLabel(pct)}); var nx=nextStep(); document.getElementById('continueTitle').textContent=nx.title; document.getElementById('continueDesc').textContent=nx.desc; document.getElementById('continueBtn').onclick=function(){showView(nx.view)}; var rec=(done>=3)?{view:'sim3',title:'Graph Explorer — replay with new walls',desc:'All sims are complete. Draw a harder wall layout, then compare BFS vs DFS path lengths against your earlier runs in the history.'}:nx; document.getElementById('recTitle').textContent=(done>=3?rec.title:'Based on what is incomplete: '+rec.title); document.getElementById('recDesc').textContent=rec.desc; document.getElementById('recBtn').onclick=function(){showView(rec.view)}; document.getElementById('dailyDate').textContent='Today · '+new Date().toLocaleDateString()+' · Streak: '+st.count+(st.count===1?' day':' days'); var r=lsGet('remind',null); var on=!!(r&&r.on&&!r.shown); var tg=document.getElementById('remindToggle'); if(tg){tg.classList.toggle('on',on); tg.setAttribute('aria-pressed',on?'true':'false')} var rs=document.getElementById('remindState'); if(rs)rs.textContent=on?'On — a reminder banner will appear at the top on your next visit.':'Off'; var h=getHistory(); document.getElementById('historyCount').textContent=h.length?(h.length+' experiment'+(h.length===1?'':'s')+' logged · most recent first · saved in this browser'):'Nothing logged yet.'; var wrap=document.getElementById('historyWrap'); if(!h.length){wrap.innerHTML='<p class="muted">No experiments logged yet. Run a race, insert values into the tree, run a traversal, find a path in the grid, or finish a quiz — it appears here automatically with its date, input, algorithm, comparisons, swaps and result.</p>'}else{wrap.innerHTML='<table class="histtable"><thead><tr><th>Date / time</th><th>Simulation</th><th>Input</th><th>Algorithm</th><th>Comparisons</th><th>Swaps</th><th>Result</th><th>Quiz score</th></tr></thead><tbody>'+h.map(function(e){return '<tr><td data-label="Date / time">'+fmtDT(e.ts)+'</td><td data-label="Simulation">'+esc(e.sim)+'</td><td data-label="Input">'+esc(e.input)+'</td><td data-label="Algorithm">'+esc(e.algorithm)+'</td><td data-label="Comparisons">'+esc(e.comparisons)+'</td><td data-label="Swaps">'+esc(e.swaps)+'</td><td data-label="Result">'+esc(e.result)+'</td><td data-label="Quiz score">'+esc(e.quizScore)+'</td></tr>'}).join('')+'</tbody></table>'}}
+function renderChallenges(){var set=function(id,ok){var el=document.getElementById(id); if(!el)return; el.textContent=ok?'Done':'Not yet'; el.className='chip '+(ok?'chip-done':'chip-todo')}; var h=getHistory(); set('chReversed',h.some(function(e){return e.sim==='Sorting Race'&&String(e.input).indexOf('Reversed')>=0})); set('chTree',h.some(function(e){return e.sim==='Binary Tree Visualizer'&&(String(e.input).indexOf('Inorder')>=0||String(e.input).indexOf('Preset')>=0)})); set('chNearly',h.some(function(e){return e.sim==='Sorting Race'&&String(e.input).indexOf('Nearly Sorted')>=0})); set('chGraph',h.some(function(e){return e.sim==='Graph Explorer'&&String(e.result).indexOf('Shortest path found')>=0})); var p=getPred(); set('chPredPro',p.best>=3); var el=document.getElementById('chPredProNote'); if(el)el.textContent='Best prediction streak so far: '+p.best+' / 3'}
+function initDashboard(){initVisits(); seedNotifications(); updateBell(); renderNotifs(); renderDashboard(); renderChallenges()}
+
+/* init */
+s1Build(); bstInit(); graphInit(); refreshProgress(); initDashboard();
+</script>
+</body>
+</html>
