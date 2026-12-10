@@ -18,6 +18,21 @@ Don't just watch an animation. **Predict first, then run it, then learn why.**
 4. **Quiz** — 3 questions per simulation, instant feedback
 5. **Track** — Dashboard with progress, history, streak and reminders
 
+## Pages
+
+One section per page, with real navigation. Header is a single clean row: logo left, plain text links Home, Learn, Dashboard, Challenges, Settings + bell on the right. Teacher and Help live in the footer / Learn page.
+
+- Home `#/` — hero + Concept Library
+- Learn `#/learn` — library, Why Library, teacher info
+- Sorting Race `#/sim/sorting`
+- Binary Tree `#/sim/tree`
+- Graph Explorer `#/sim/graph`
+- Performance Lab `#/lab`
+- Dashboard `#/dashboard`
+- Challenges `#/challenges`
+- Teacher `#/teacher`
+- Help `#/help`
+
 ## Simulations
 
 ### 1. Sorting Race (Beginner)
@@ -35,11 +50,26 @@ Mission: insert 50, 30, 70, 20, 40, 60, 80, predict Inorder — it comes out sor
 BFS and Dijkstra find the 21-step shortest path. DFS finds a 43-step wandering path.
 Mission: predict which algorithm guarantees the shortest path.
 
+## What makes it different
+
+### Tier 1
+- **Code Sync** — pseudocode beside each sim, current line highlighted in sync with the animation
+- **Performance Lab** — run at n=10, 20, 40, 80, 100, see real measured comparisons plotted. Reversed: 45 / 190 / 780 / 3160 / 4950
+- **Shareable Assignment Links** — Copy Assignment Link on every sim, e.g. `#/sim/sorting?pattern=reversed&size=16`, opens straight into that experiment
+
+### Tier 2
+- **Daily Challenge + Intuition Score** — a different challenge each day, prediction accuracy on the Dashboard
+- **Break-It / Debug Mode** — a buggy Bubble Sort to find and fix, with a 3-step hint ladder
+- **Hinglish Why Lines** — English / Hinglish toggle for Why explanations, in Settings
+
+### Tier 3
+- **Teacher View** — sample class of 5 students, Assignments list, Create Assignment form. Real class accounts are Phase 2.
+- **Accessibility** — High Contrast and Reduce Motion toggles in Settings, keyboard support, ARIA labels, live text descriptions under animations
+- **Help / Glossary + offline-friendly** — definitions for Big-O, BST, BFS, DFS, Dijkstra, and a 5-step guide
+
 ## Dashboard
 
-Top nav: Home | Learn | Dashboard | Challenges, with a notification bell.
-
-- Progress at a glance, quiz scores, prediction accuracy
+- Progress at a glance, quiz scores, prediction accuracy / Intuition Score
 - History log of every experiment (inputs, counters, result, time)
 - Continue where you left off, streak, Daily Challenge
 - In-app notifications and reminders — no account needed, all data stays in the browser (localStorage)
@@ -56,13 +86,15 @@ This is a frontend-only static site. No backend, no build step, no login.
 - Open `index.html` in a browser, or
 - Deploy to Vercel: import this repo, framework preset “Other”, no build command, output directory `.`
 
+Note: pages use hash routing (`#/...`) in this single-file build. Clean `/sim/sorting` paths need a multi-page build or Vercel rewrites — see Roadmap.
+
 ## Tech
 
-Single-file HTML + CSS + JavaScript. Real algorithms implemented with step recording — Bubble, Insertion, Selection, BST, BFS, DFS, Dijkstra — not hard-coded demo values.
+Single-file HTML + CSS + JavaScript. Real algorithms implemented with step recording — Bubble, Insertion, Selection, BST, BFS, DFS, Dijkstra — not hard-coded demo values. Tested live: no console errors, no mobile overflow at 390px.
 
 ## Roadmap (not in today's build)
 
-Teacher dashboard and classroom assignments, real accounts and push notifications, hash tables, AVL balancing, A*.
+Real accounts and push notifications, live teacher class tracking, hash tables, AVL balancing, A*, multi-page clean URLs.
 
 ## License
 
